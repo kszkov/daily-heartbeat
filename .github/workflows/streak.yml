@@ -3,7 +3,7 @@ name: Daily Streak
 
 on:
   schedule:
-    - cron: "17 17 * * *"
+    - cron: "0 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -12,18 +12,21 @@ permissions:
 jobs:
   heartbeat:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
       - name: Update heartbeat
         run: |
-          date -u +"Last update: %Y-%m-%d" > heartbeat.txt
+          date -u +"Last update: %Y-%m-%d %H:%M:%S UTC" > heartbeat.txt
 
           git config user.name "kszkov"
           git config user.email "288684760+kszkov@users.noreply.github.com"
 
           git add heartbeat.txt
-          git diff --cached --quiet || {
-            git commit -m "chore: daily heartbeat"
+
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: heartbeat update"
             git push
-          }
+          fi
